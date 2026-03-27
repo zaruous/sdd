@@ -1,43 +1,167 @@
 # 7. 검증 및 테스트 계획 (Validation & Test Plan)
 
-### 7.1 SDD 기반 테스트 전략: Test-Driven Generation (TDG)
+---
 
-본 시스템은 전통적인 TDD(Test-Driven Development)를 AI 자동화 환경에 맞게 재해석한 **TDG** 프로세스를 핵심 검증 전략으로 채택합니다.
+## 7.1 TDG(Test-Driven Generation) 전략
 
-1.  **Phase 1: Test Case Generation (Spec-to-Test)**
-    *   AI가 사양(Spec)을 해석하여 비즈니스 시나리오별 테스트 코드를 먼저 생성합니다.
-    *   이 단계에서는 구현 코드가 없으므로 테스트는 실패(Red) 상태로 간주됩니다.
-2.  **Phase 2: Implementation Generation (Spec-to-Code)**
-    *   생성된 테스트 코드와 사양을 컨텍스트로 활용하여 구현 코드를 생성합니다.
-3.  **Phase 3: Automated Execution & Self-Correction (Green & Healing)**
-    *   생성된 구현 코드를 대상으로 테스트를 실행합니다.
-    *   실패 시, AI는 테스트 실패 로그를 분석하여 코드를 수정(Refactor)하고 재실행합니다. (목표: Green 상태 달성)
+본 시스템은 전통적인 TDD를 AI 자동화 환경에 맞게 재해석한 **TDG(Test-Driven Generation)** 프로세스를 핵심 검증 전략으로 채택합니다.
 
-### 7.2 TDD vs TDG 프로세스 비교
+### TDG 프로세스 3단계
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                      TDG 프로세스 흐름                        │
+│                                                             │
+│  [사양(Spec) 입력]                                           │
+│         │                                                   │
+│         ▼                                                   │
+│  ┌─────────────────────────────────┐                        │
+│  │  Phase 1: Test Case Generation  │  (Spec → Test, Red)   │
+│  │  AI가 사양을 해석하여             │                        │
+│  │  비즈니스 시나리오별 테스트 먼저  │                        │
+│  │  생성. 구현 없으므로 전부 실패.   │                        │
+│  └─────────────────┬───────────────┘                        │
+│                    │ 테스트 코드                              │
+│                    ▼                                        │
+│  ┌─────────────────────────────────┐                        │
+│  │  Phase 2: Implementation Gen    │  (Spec + Test → Code) │
+│  │  생성된 테스트 코드 + 사양을      │                        │
+│  │  컨텍스트로 구현 코드 생성.       │                        │
+│  └─────────────────┬───────────────┘                        │
+│                    │ 구현 코드                               │
+│                    ▼                                        │
+│  ┌─────────────────────────────────┐                        │
+│  │  Phase 3: Auto Execution        │  (Green & Healing)    │
+│  │  테스트 실행 → 실패 시 AI가       │                        │
+│  │  로그 분석 후 코드 수정 재실행.   │                        │
+│  │  목표: Green 상태 달성           │                        │
+│  └─────────────────────────────────┘                        │
+└─────────────────────────────────────────────────────────────┘
+```
+
+### Phase별 상세 내용
+
+**Phase 1: Test Case Generation (Spec-to-Test)**
+- AI가 사양의 각 비즈니스 규칙(Rule)마다 테스트 케이스를 생성합니다.
+- 구현 코드가 없으므로 모든 테스트는 **실패(Red)** 상태로 간주합니다.
+- 테스트는 사양 요구사항의 완전한 커버리지를 목표로 작성됩니다.
+
+**Phase 2: Implementation Generation (Spec-to-Code)**
+- Phase 1에서 생성된 테스트 코드와 원본 사양을 컨텍스트로 활용하여 구현 코드를 생성합니다.
+- 테스트를 통과하기 위한 최소한의 구현을 먼저 생성하는 전략을 취합니다.
+
+**Phase 3: Automated Execution & Self-Correction (Green & Healing)**
+- 생성된 구현 코드를 대상으로 테스트를 자동 실행합니다.
+- **실패 시:** AI가 테스트 실패 로그를 분석하여 코드를 수정(Refactor)하고 재실행합니다.
+- **성공 시:** 코드를 Staging 상태로 전이하고 인간 리뷰 단계로 진행합니다.
+
+---
+
+## 7.2 TDD vs TDG 프로세스 비교
 
 | 항목 | 전통적 TDD | AI 기반 TDG (SDD 내재화) |
-| :--- | :--- | :--- |
+|------|-----------|--------------------------|
 | **테스트 작성 주체** | 개발자 (인간) | AI 오케스트레이터 |
-| **코드 작성 순서** | 테스트 -> 구현 -> 리팩토링 | 사양 -> 테스트 -> 구현 -> 자가 수정 |
-| **실패 처리** | 인간이 로그 분석 후 수정 | AI가 에러 메시지 분석 후 코드 재생성 |
-| **최종 목표** | 기능의 동작 보장 | 사양과 코드의 일치 및 품질 보장 |
+| **코드 작성 순서** | 테스트 → 구현 → 리팩토링 | 사양 → 테스트 → 구현 → 자가 수정 |
+| **실패 처리** | 인간이 로그 분석 후 직접 수정 | AI가 에러 메시지 분석 후 코드 자동 재생성 |
+| **최종 목표** | 기능의 정상 동작 보장 | 사양과 코드의 일치 및 품질 동시 보장 |
+| **리팩토링** | 인간 주도 | AI 제안 → 인간 승인 |
+| **커버리지 관리** | 개발자 재량 | 사양 규칙 수 기반 자동 목표 설정 (규칙당 1개 이상) |
 
-### 7.3 요구사항 추적표 (Traceability Matrix)
+**핵심 차이:**  
+TDD가 "코드가 올바르게 동작하는가?"를 검증한다면, TDG는 **"코드가 사양의 의도를 충실히 반영하면서 올바르게 동작하는가?"** 를 동시에 검증합니다.
 
-사양(Spec)과 생성된 코드, 테스트 간의 연결 고리를 명시적으로 관리하여 'Single Source of Truth'를 유지합니다.
+---
 
-| 사양 ID | 요구사항 명칭 | 구현 파일/심볼 | 테스트 코드 (TDG) | 검증 상태 |
-| :--- | :--- | :--- | :--- | :--- |
-| REQ-001 | 사용자 로그인 | `auth.service.ts` / `login()` | `auth.test.ts` | **PASS** |
-| REQ-002 | 이메일 형식 검증 | `validation.util.ts` / `isEmail()` | `val.test.ts` | **RETRYING** |
+## 7.3 요구사항 추적표 (Traceability Matrix)
 
-### 7.4 AI 성능 및 품질 지표 (Quality Metrics)
+사양(Spec)과 생성된 코드, 테스트 간의 연결 고리를 명시적으로 관리하여 **Single Source of Truth**를 유지합니다.
 
-*   **TDG Success Rate:** AI가 한 번의 시도로 테스트를 통과하는 구현 코드를 생성할 확률.
-*   **Self-Correction Efficiency:** AI가 평균 몇 번의 리트라이(Retry)를 거쳐 테스트를 통과하는지 측정. (목표: 2회 이내)
-*   **Code Coverage:** AI 생성 코드에 대한 구문 및 경로 커버리지. (기준: 85% 이상)
+### 추적표 구조
 
-### 7.5 최종 승인 및 배포 (Approval)
+| 사양 ID | 요구사항 명칭 | 구현 파일 | 구현 심볼 | 테스트 파일 | 검증 상태 | 일치도 |
+|---------|--------------|-----------|-----------|-------------|-----------|--------|
+| REQ-001 | 사용자 로그인 | `auth.service.ts` | `login()` | `auth.test.ts` | ✅ PASS | 97% |
+| REQ-002 | 이메일 형식 검증 | `validation.util.ts` | `isValidEmail()` | `val.test.ts` | 🔄 RETRYING | 74% |
+| REQ-003 | 비밀번호 암호화 | `crypto.service.ts` | `hashPassword()` | `crypto.test.ts` | ⏳ PENDING | - |
+| REQ-004 | JWT 토큰 발급 | `token.service.ts` | `generateToken()` | `token.test.ts` | ✅ PASS | 100% |
 
-*   모든 TDG 테스트가 통과된 코드는 'Staging' 상태로 전이됩니다.
-*   최종적으로 인간 개발자가 AI의 생성 과정(Reasoning Path)과 결과물을 리뷰한 후 메인 브랜치에 병합합니다.
+### 검증 상태 정의
+
+| 상태 | 아이콘 | 의미 |
+|------|--------|------|
+| `PENDING` | ⏳ | 아직 생성 시작 전 |
+| `GENERATED` | 🔵 | 코드 생성 완료, 검증 대기 |
+| `RETRYING` | 🔄 | 검증 실패, AI 자가 수정 중 |
+| `VALIDATED` | ✅ | 검증 통과, Staging 대기 |
+| `FAILED` | ❌ | 최대 재시도 초과, 수동 검토 필요 |
+
+---
+
+## 7.4 AI 성능 및 품질 지표 (Quality Metrics)
+
+### 핵심 지표 (KPI)
+
+| 지표명 | 정의 | 목표값 | 측정 방법 |
+|--------|------|--------|-----------|
+| **TDG Success Rate** | AI가 1회 시도로 테스트 통과 구현 코드를 생성하는 확률 | 70% 이상 | (1회 성공 건수 / 전체 생성 건수) × 100 |
+| **Self-Correction Efficiency** | 평균 자가 수정 재시도 횟수 | 2회 이내 | SUM(retry_count) / 생성 건수 |
+| **Code Coverage** | AI 생성 코드에 대한 테스트 구문·경로 커버리지 | 85% 이상 | Istanbul / pytest-cov 측정값 |
+| **Spec Compliance Score** | 사양 키워드 및 규칙의 코드 반영률 | 90% 이상 | ValidationResult.score 평균값 |
+| **Security Defect Rate** | 생성 코드 1,000줄당 보안 결함 수 | 0건 (Critical/High) | SonarQube / Snyk 리포트 |
+
+### 지표 모니터링 대시보드 항목
+
+```
+┌──────────────────────────────────────────────────┐
+│              SDD Quality Dashboard               │
+│                                                  │
+│  TDG Success Rate     ████████░░  78% (목표: 70%)│
+│  Self-Correction      ██░░░░░░░░  1.4회 (목표: ≤2)│
+│  Code Coverage        ████████░░  88% (목표: 85%)│
+│  Spec Compliance      █████████░  92% (목표: 90%)│
+│  Security Defects     ██████████  0건  (목표: 0) │
+└──────────────────────────────────────────────────┘
+```
+
+---
+
+## 7.5 최종 승인 및 배포 (Approval & Deployment)
+
+### 배포 전환 조건 (Definition of Done)
+
+Staging 상태로 전이되기 위한 필수 조건입니다.
+
+| # | 조건 | 판정 기준 |
+|---|------|-----------|
+| 1 | 모든 TDG 테스트 통과 | `test_passed = true` (FAILED 건수 = 0) |
+| 2 | 코드 커버리지 달성 | 85% 이상 |
+| 3 | 사양 일치도 충족 | Spec Compliance Score 90% 이상 |
+| 4 | 보안 스캔 통과 | Critical/High 취약점 0건 |
+| 5 | Lint 오류 없음 | Lint Error 0건 |
+
+### Human-in-the-loop 리뷰 절차
+
+모든 조건을 통과한 코드는 반드시 인간 개발자의 최종 리뷰를 거칩니다.
+
+```
+[TDG 전체 통과 + 품질 조건 충족]
+             │
+             ▼
+     [Staging 브랜치 Push]
+             │
+             ▼
+  [개발자 리뷰 알림 발송]
+  - AI의 Reasoning Path (생성 과정) 제공
+  - 사양 추적표 (Traceability Matrix) 첨부
+  - Confidence Score 및 재시도 횟수 표시
+             │
+     ┌───────┴────────┐
+     ▼                ▼
+ [승인(Approve)]   [반려(Reject)]
+     │                │
+     ▼                ▼
+[Main 브랜치 병합]  [수정 요청 + 재생성 루프]
+```
+
+> **원칙:** AI가 생성한 결과물은 어떤 경우에도 인간의 최종 승인 없이 Main 브랜치에 직접 병합되지 않습니다.
